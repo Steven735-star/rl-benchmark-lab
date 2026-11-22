@@ -1,0 +1,132 @@
+
+% ORBI - AI Agents Final Project (Option B: Bring Your Own Idea)
+% Compile: pdflatex Orbi_AI_Agents_Proposal_Models.tex
+
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\IfFileExists{lmodern.sty}{\usepackage{lmodern}}{\usepackage{helvet}\renewcommand{\familydefault}{\sfdefault}}
+\usepackage{amssymb}
+\usepackage[letterpaper,left=0.62in,right=0.62in,top=0.5in,bottom=0.5in]{geometry}
+\usepackage[table]{xcolor}
+\usepackage{tabularx,array}
+\usepackage{microtype}
+\usepackage{titlesec}
+\usepackage{hyperref}
+
+\hypersetup{hidelinks}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.05}
+
+\definecolor{orbinavy}{HTML}{183B61}
+\definecolor{orbiblue}{HTML}{E9F2FA}
+
+\titleformat{\section}
+    {\normalfont\bfseries\color{orbinavy}\fontsize{10.5}{12}\selectfont}
+    {}{0pt}{}
+\titlespacing*{\section}{0pt}{5pt}{2pt}
+
+% Date in DD/MM/YYYY, as required by the template
+\makeatletter
+\newcommand{\ddmmyyyy}{\two@digits\day/\two@digits\month/\the\year}
+\makeatother
+
+\begin{document}
+\thispagestyle{empty}
+
+{\centering
+    {\Large\bfseries\color{orbinavy} ORBI}\par
+    {\small\bfseries A Local AI Desktop Agent for Semantic File Search and Safe Automation}\par
+    {\footnotesize AI Agents Final Project --- Option B: Bring Your Own Idea}\par
+}
+\vspace{2pt}
+\noindent{\color{orbinavy}\rule{\textwidth}{0.7pt}}
+
+% ---------- 1 ----------
+\section*{1. Team and project}
+\rowcolors{2}{orbiblue}{white}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.27\textwidth} X}
+Project title & Orbi: A Local AI Desktop Agent for Semantic File Search and Safe Automation \\
+Team members (1--2) & Kevin Erazo (ID: \underline{\hspace{1.6cm}}); Steven Rodr\'iguez (ID: 0106680853) \\
+Application domain & Education, personal productivity, and Linux desktop automation \\
+Submission date & 21/11/2026 \\
+\end{tabularx}
+\rowcolors{2}{}{}
+
+% ---------- 2 ----------
+\section*{2. Problem and motivation}
+Students and Linux users lose time finding scattered PDFs, notebooks, datasets, and project files, especially
+when they remember a topic but not the filename. Today they rely on filename search (\texttt{find}, file-manager
+search) or manual browsing, which fails when the request is phrased in natural language and cannot answer questions
+about file contents. \textbf{Orbi} is a locally executed, privacy-preserving agent that finds files by meaning,
+answers questions about their contents with cited evidence, and performs limited file operations only with explicit
+user approval. It is faster than manual browsing, free to run (no paid API), keeps data on the user's machine, and
+is available from the terminal, a desktop window, or an optional floating chat bubble.
+
+% ---------- 3 ----------
+\section*{3. Data sources and inputs}
+The team's own coursework on Ubuntu: approximately \textbf{30} files (PDFs, Jupyter notebooks, CSVs, and text
+files; exact count to be confirmed), already available locally. From them and a few synthetic examples we will
+build a reproducible test set of at least \textbf{30} natural-language queries with expected target files.
+Inputs are user requests and user-authorized folders only; no private third-party data will be indexed.
+
+% ---------- 4 ----------
+\section*{4. Models, tools and hardware}
+\rowcolors{2}{orbiblue}{white}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.25\textwidth} X}
+Open-weight models and size & Qwen 3 4B (\texttt{qwen3:4b}, 2.5 GB), primary; Qwen 3 1.7B
+(\texttt{qwen3:1.7b}, 1.4 GB), fallback; EmbeddingGemma 2
+(\texttt{embeddinggemma-2:latest}, 1.3 GB), retrieval. \\
+Runtime & Ollama, fully local. \\
+Libraries & LangChain, LangGraph, Python (\texttt{pathlib}), PDF/notebook parsers, SQLite, a vector index, PySide6 and CLI. \\
+Hardware & Ubuntu laptop, CPU-only inference (no dedicated GPU); RAM: 8 GB. \\
+\end{tabularx}
+\rowcolors{2}{}{}
+
+\vspace{1pt}
+\textbf{Agent workflow.} A LangGraph router interprets each request and selects one of four paths: semantic search,
+filename/metadata search, document Q\&A, or a permitted file action. Exact-match and embedding searches run in
+\textbf{parallel} and their results are merged. Tools can list, read, and open files; any write or move requires
+user confirmation. A persistent \textbf{SQLite memory} stores conversation context and referenced files, and every
+operation returns an auditable result or an explanation of failure.
+
+% ---------- 5 ----------
+\section*{5. Expected output and evaluation}
+\textbf{Output:} a chat interface (CLI and desktop window) that returns relevant file paths, supporting excerpts from
+their contents, and user-approved actions; the floating bubble is optional.
+
+\textbf{Evaluation} on the 30+ labeled tasks, compared against a filename-only baseline:
+top-3 retrieval accuracy ($\geq 80\%$), correct intent routing ($\geq 85\%$), authorized task completion
+($\geq 90\%$), median response time on CPU (target $\leq 10$ s for search), and
+\textbf{zero unauthorized file changes}.
+
+% ---------- 6 ----------
+\section*{6. Risks and plan B}
+\textbf{Biggest risk:} slow CPU inference with 8 GB of RAM and unreliable tool decisions from a compact 4B model.
+\textbf{Mitigation:} use Qwen 3 1.7B if the primary model is too slow, pre-compute and cache embeddings, use
+rule-based routing as fallback for the LLM router, and keep prompts short.
+\textbf{Scope reduction:} if time or performance falls short, deliver safe semantic and filename search with
+document Q\&A in a standard window (dropping the floating bubble, which Wayland may restrict, and then
+file actions), keeping the full evaluation.
+\textbf{Alternative project if the topic overlaps with other teams:} \emph{Orbi Inventory}, a read-only agent over a
+synthetic SQLite/CSV inventory (500 products, 3{,}000 sales) that answers business questions, raises low-stock
+alerts, and estimates demand and reorder quantities with verified Python calculations, reusing the same LangGraph
+routing, memory, and benchmark framework.
+
+% ---------- Instructor ----------
+\vspace{2pt}
+\noindent{\color{orbinavy}\rule{\textwidth}{0.45pt}}\par\vspace{1pt}
+{\scriptsize
+\textbf{Instructor decision:}
+$\square$ Approved \;
+$\square$ Approved with changes \;
+$\square$ Not approved --- choose a suggested scenario \hfill
+\textbf{Comments:} \underline{\hspace{2.6cm}} \;
+\textbf{Signature and date:} \underline{\hspace{2cm}}
+}
+
+\end{document}
