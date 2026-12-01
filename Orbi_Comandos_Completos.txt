@@ -1,0 +1,337 @@
+ORBI — GUÍA COMPLETA DE COMANDOS (UBUNTU + CONDA + OLLAMA)
+=========================================================
+Proyecto: Orbi, agente local de búsqueda y gestión de archivos.
+Sistema usado: Ubuntu, entorno Conda "vision", Ollama y 8 GB de RAM.
+
+IMPORTANTE
+----------
+- Si ya instalaste Orbi, NO necesitas reinstalarlo cada vez.
+- Orbi se puede ejecutar desde CUALQUIER carpeta, siempre que esté activo
+  el entorno Conda en el que se instaló.
+- Los comandos de Orbi son distintos de los comandos de Ollama.
+- Los comandos con rutas deben conservar las comillas cuando hay espacios.
+- "add-root" AGREGA autorizaciones; NO reemplaza las anteriores.
+- No autorices toda /home/paul si solo necesitas carpetas del curso.
+- La carpeta real "PA - APRENDIZAJE AUTOMATICO " tiene UN ESPACIO FINAL.
+- Las imágenes se buscan principalmente por nombre; esta versión no analiza
+  automáticamente el contenido visual de PNG/JPEG.
+
+
+1. INICIAR ORBI CADA DÍA — LO MÁS IMPORTANTE
+-------------------------------------------
+# Activar el entorno de Python:
+conda activate vision
+
+# Verificar Ollama:
+ollama list
+
+# Diagnóstico de Orbi:
+orbi doctor
+
+# Abrir la aplicación de escritorio:
+orbi gui
+
+# O abrir la burbuja flotante (especialmente en X11):
+orbi gui --bubble
+
+# O usar la terminal interactiva:
+orbi chat
+
+# En el chat de terminal, salir escribiendo:
+# /salir
+
+# No debes estar en la carpeta del proyecto para usar estos comandos.
+# En Wayland, la burbuja puede convertirse en una ventana tradicional.
+
+
+2. CONSULTAS DIRECTAS (SIN ENTRAR AL CHAT)
+------------------------------------------
+orbi ask "¿Dónde está el notebook de aprendizaje federado?"
+orbi ask "Busca el archivo horario.py"
+orbi ask "Busca la imagen horario_academico_corregido.png"
+orbi ask "Busca documentos sobre aprendizaje automático"
+orbi ask "¿Qué contiene el segundo documento?"
+orbi ask "Abre el primero"
+
+# Consulta en modo offline (sin llamada al LLM ni a nuevos embeddings):
+orbi ask --offline "Busca el notebook de aprendizaje federado"
+
+# Chat interactivo sin modelos:
+orbi chat --offline
+
+# Conversación separada por sesión:
+orbi chat --session universidad
+orbi ask --session universidad "Busca mis apuntes de redes neuronales"
+
+# NOTA: preguntas como "abre el segundo" dependen del historial de esa sesión.
+
+
+3. UBICACIÓN DEL PROYECTO, ACTIVACIÓN Y REINSTALACIÓN
+------------------------------------------------------
+# Ruta del proyecto según tu terminal (úsala solo para instalar o editar):
+cd "$HOME/Documents/SEMESTRE 8/PA - AGENTES INTELIGENTES/REPOSITORY/Orbi"
+
+# Activar Conda:
+conda activate vision
+
+# Instalar o actualizar Orbi en modo editable (SOLO cuando haga falta):
+python -m pip install -e '.[desktop]'
+
+# Para incluir herramientas de pruebas automáticas:
+python -m pip install -e '.[desktop,dev]'
+
+# Verificar que "orbi" esté disponible:
+which orbi
+orbi --help
+orbi doctor
+
+# Alternativa si no se encuentra el comando, usando el mismo entorno:
+python -m orbi doctor
+python -m orbi gui
+
+# Opción sin Conda: el script de instalación crea un .venv APARTE.
+# Evítalo si deseas mantener únicamente el entorno vision.
+# bash scripts/install_ubuntu.sh
+
+
+4. SERVICIO Y MODELOS DE OLLAMA
+--------------------------------
+# Comprobar que el servicio de Ollama está activo:
+systemctl status ollama --no-pager
+
+# Iniciar Ollama si está apagado (requiere permisos de administrador):
+sudo systemctl start ollama
+
+# Activar inicio automático de Ollama (opcional):
+sudo systemctl enable ollama
+
+# Modelos descargados:
+ollama list
+
+# Modelos cargados actualmente en memoria:
+ollama ps
+
+# Descargar el modelo principal:
+ollama pull qwen3:4b
+
+# Modelo ligero, aconsejable si 4B es lento con 8 GB de RAM:
+ollama pull qwen3:1.7b
+
+# Modelo para búsqueda semántica:
+ollama pull embeddinggemma-2:latest
+
+# Probar un modelo conversacional de Ollama:
+ollama run qwen3:1.7b
+
+# Si necesitas descargar de la RAM un modelo cargado:
+ollama stop qwen3:4b
+ollama stop qwen3:1.7b
+ollama stop embeddinggemma-2:latest
+
+# Verificar memoria y swap:
+free -h
+
+# NOTA: No es necesario cargar dos modelos conversacionales a la vez.
+# Si "ollama list" funciona, NO ejecutes "ollama serve" en otro proceso.
+
+
+5. CONFIGURACIÓN DE MODELOS DE ORBI
+------------------------------------
+# Mostrar configuración actual:
+orbi config show
+
+# Elegir modelo principal:
+orbi config model qwen3:4b
+
+# Elegir modelo alternativo:
+orbi config fallback qwen3:1.7b
+
+# Para trabajar permanentemente con el modelo de menor consumo:
+orbi config model qwen3:1.7b
+
+# Elegir modelo de embeddings:
+orbi config embedding embeddinggemma-2:latest
+
+# Revisar que Ollama reconoce los modelos configurados:
+orbi doctor
+
+
+6. CARPETAS AUTORIZADAS (MUY IMPORTANTE)
+----------------------------------------
+# Ver la lista de carpetas autorizadas:
+orbi config show
+
+# Ejemplo: autorizar solamente la carpeta de demostración del proyecto.
+# Este comando presupone que estás en la raíz del proyecto Orbi:
+orbi config add-root "$PWD/examples/demo_files"
+
+# Tu carpeta REAL de Aprendizaje Automático tiene un espacio al final.
+# Respeta exactamente ese espacio ANTES de cerrar las comillas:
+orbi config add-root "$HOME/Documents/SEMESTRE 8/PA - APRENDIZAJE AUTOMATICO "
+
+# Verificar su existencia y el espacio final:
+ls -ld -- "$HOME/Documents/SEMESTRE 8/PA - APRENDIZAJE AUTOMATICO "
+
+# Autorizar todo SEMESTRE 8, si lo deseas (es un alcance MAYOR):
+# orbi config add-root "$HOME/Documents/SEMESTRE 8"
+
+# Quitar la autorización general de tu carpeta personal:
+orbi config remove-root "$HOME"
+
+# Quitar la autorización general de Escritorio si fue agregada:
+orbi config remove-root "$HOME/Desktop"
+
+# Quitar la carpeta de ejemplo (ejecutar desde la raíz del proyecto Orbi):
+orbi config remove-root "$PWD/examples/demo_files"
+
+# Quitar la carpeta de Aprendizaje Automático si deseas dejar de usarla:
+# orbi config remove-root "$HOME/Documents/SEMESTRE 8/PA - APRENDIZAJE AUTOMATICO "
+
+# Comprobar todas las autorizaciones después de cualquier cambio:
+orbi config show
+
+# ADVERTENCIA: add-root no sustituye la lista anterior. Revisa todas las
+# rutas que aparecen en "roots". Cierra y reinicia la GUI tras los cambios.
+# La autorización de Orbi NO equivale a conceder permisos de administrador.
+
+
+7. INDEXAR ARCHIVOS DESPUÉS DE AUTORIZAR / CAMBIAR CARPETAS
+------------------------------------------------------------
+# Indexación léxica: sin generar embeddings ni cargar Ollama:
+orbi index --offline
+
+# Indexación semántica: utiliza el modelo de embeddings de Ollama:
+orbi index
+
+# Ver el estado de los modelos e índice configurado:
+orbi doctor
+
+# Consejo: vuelve a indexar cuando cambies carpetas o documentos.
+# La indexación semántica con CPU puede tardar.
+# Si la ventana gráfica estaba abierta, ciérrala y ábrela otra vez para
+# que recoja las nuevas autorizaciones.
+
+
+8. LISTAR ARCHIVOS E HISTORIAL
+-------------------------------
+# Mostrar archivos permitidos en las carpetas autorizadas:
+orbi list
+
+# Mostrar historial de la sesión por defecto:
+orbi history
+
+# Mostrar historial de una sesión concreta:
+orbi history --session universidad
+
+# Revisar configuración:
+orbi config show
+
+
+9. MOVIMIENTOS DE ARCHIVOS (SOLO CON AUTORIZACIÓN)
+--------------------------------------------------
+# Ver propuesta de traslado (NO mueve todavía el archivo):
+# Sustituye las rutas por archivos existentes dentro de carpetas autorizadas.
+orbi propose-move "/ruta/autorizada/origen.pdf" "/ruta/autorizada/destino.pdf"
+
+# Si la vista previa es correcta, Orbi entrega un código temporal.
+# SOLO para aprobar ese movimiento, usa el código REAL recibido:
+orbi approve CODIGO_RECIBIDO
+
+# La confirmación es de un solo uso; no se sobrescriben destinos existentes.
+# NO pruebes movimientos en documentos importantes sin revisar las rutas.
+
+
+10. EVALUACIÓN Y PRUEBAS DEL PROYECTO
+-------------------------------------
+# Benchmark reproducible con datos sintéticos (por defecto, offline):
+orbi evaluate
+
+# Guardar un informe donde tú indiques:
+orbi evaluate --output "$HOME/Documents/orbi_evaluacion.json"
+
+# Evaluación con modelos locales (puede consumir CPU y memoria):
+orbi evaluate --live
+
+# Ejecutar pruebas Python (requiere la opción [dev] instalada):
+# Ve primero a la carpeta raíz del proyecto:
+cd "$HOME/Documents/SEMESTRE 8/PA - AGENTES INTELIGENTES/REPOSITORY/Orbi"
+pytest -q
+
+
+11. EJECUTAR ORBI SIN DEJAR LA TERMINAL ABIERTA (OPCIONAL)
+----------------------------------------------------------
+# Activar Conda y ejecutar la interfaz gráfica en segundo plano:
+conda activate vision
+nohup "$(command -v orbi)" gui --bubble > "$HOME/orbi_gui.log" 2>&1 < /dev/null &
+
+# Consultar el registro en caso de problemas:
+tail -n 80 "$HOME/orbi_gui.log"
+
+# IMPORTANTE: la interfaz gráfica sigue dependiendo de una sesión de
+# escritorio activa. Es opcional; para comenzar normalmente, usa orbi gui.
+
+
+12. SOLUCIÓN RÁPIDA DE PROBLEMAS
+---------------------------------
+# PROBLEMA: "orbi: command not found"
+conda activate vision
+which python
+which orbi
+python -m orbi doctor
+
+# Si no aparece el ejecutable, instálalo desde la carpeta Orbi:
+cd "$HOME/Documents/SEMESTRE 8/PA - AGENTES INTELIGENTES/REPOSITORY/Orbi"
+python -m pip install -e '.[desktop]'
+
+# PROBLEMA: Ollama no disponible
+systemctl status ollama --no-pager
+sudo systemctl start ollama
+ollama list
+orbi doctor
+
+# PROBLEMA: Qwen 4B es muy lento / falta RAM
+ollama pull qwen3:1.7b
+orbi config model qwen3:1.7b
+ollama stop qwen3:4b
+free -h
+
+# PROBLEMA: buscar en carpetas equivocadas
+orbi config show
+# Retira las autorizaciones sobrantes con: orbi config remove-root "RUTA"
+# Cierra la GUI, vuelve a indexar y reiníciala.
+orbi index --offline
+
+# PROBLEMA: consulta sobre el horario en un PNG.
+# Esta versión no interpreta visualmente una imagen sin funciones añadidas.
+# Busca por nombre y comprueba que el directorio esté autorizado:
+orbi ask --offline "Busca la imagen horario_academico_corregido.png"
+
+# PROBLEMA: no funciona la burbuja
+# Verifica el sistema gráfico:
+echo "$XDG_SESSION_TYPE"
+# En Wayland utiliza la ventana convencional:
+orbi gui
+
+# PROBLEMA: ver las carpetas reales bajo SEMESTRE 8:
+ls -la "$HOME/Documents/SEMESTRE 8"
+
+
+13. RESUMEN DE USO DIARIO (CÓPIALO CUANDO LO NECESITES)
+--------------------------------------------------------
+conda activate vision
+orbi doctor
+orbi gui --bubble
+
+# O, para trabajar en terminal:
+# conda activate vision
+# orbi chat
+
+# O, para una sola pregunta:
+# conda activate vision
+# orbi ask "Encuentra mis notebooks de aprendizaje federado"
+
+# Para salir del entorno Conda, cuando termines:
+# conda deactivate
+
+=========================================================
+FIN DE LA GUÍA — comandos contrastados con el CLI de Orbi 0.1.0.

@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "orbi-local-agent"
+version = "0.1.0"
+description = "Orbi: agente local de escritorio con LangGraph, Ollama y búsqueda semántica segura"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "Kevin Erazo"}, {name = "Steven Rodríguez"}]
+dependencies = [
+  "langgraph>=0.6,<2.0",
+  "langchain-core>=0.3,<2.0",
+  "langchain-ollama>=0.3,<2.0",
+  "pypdf>=4,<7",
+  "numpy>=1.24,<3",
+  "pydantic>=2,<3"
+]
+
+[project.optional-dependencies]
+desktop = ["PySide6>=6.6,<7"]
+dev = ["pytest>=8,<10", "ruff>=0.7,<1"]
+
+[project.scripts]
+orbi = "orbi.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["orbi*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
